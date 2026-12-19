@@ -120,13 +120,44 @@ describe('PenguiniCutscene & subclasses', () => {
                 });
         });
 
-        it('does nothing when lastSound2Played is false', () => {
+        it('does nothing while the line is still typing', () => {
+            cutscene.textIndex = cutscene.dialogue[1].dialogue.length - 1;
             cutscene.lastSound2Played = false;
             game.coins = 150;
             cutscene.enterOrLeftClick();
             expect(game.audioHandler.cutsceneSFX.playSound).not.toHaveBeenCalled();
             expect(game.coins).toBe(150);
             expect(game.floatingMessages).toHaveLength(0);
+        });
+
+        it('still cashes out when Enter lands on the frame the line finishes typing', () => {
+            const context = {
+                save: jest.fn(),
+                restore: jest.fn(),
+                drawImage: jest.fn(),
+                fillText: jest.fn(),
+                measureText: jest.fn((text) => ({ width: String(text).length * 5 })),
+                beginPath: jest.fn(),
+                closePath: jest.fn(),
+                moveTo: jest.fn(),
+                arcTo: jest.fn(),
+                fill: jest.fn(),
+                stroke: jest.fn(),
+            };
+            game.width = 1920;
+            game.height = 689;
+            cutscene.textIndex = cutscene.dialogue[1].dialogue.length - 1;
+            cutscene.lastSound2Played = false;
+
+            cutscene.draw(context);
+            expect(cutscene.textIndex).toBe(cutscene.dialogue[1].dialogue.length);
+            expect(cutscene.lastSound2Played).toBe(false);
+
+            cutscene.enterOrLeftClick();
+
+            expect(game.audioHandler.cutsceneSFX.playSound).toHaveBeenCalledWith('cashOut', false, true);
+            expect(game.coins).toBe(50);
+            expect(cutscene.dialogueIndex).toBe(2);
         });
 
         it('does nothing when dialogue does not match cash-out string', () => {
@@ -478,11 +509,11 @@ describe('PenguiniCutscene & subclasses', () => {
             });
         });
 
-        it('does not deduct when lastSound2Played is false', () => {
+        it('does not deduct while the line is still typing', () => {
             game.coins = 150;
             game.surplusCoins = 50;
             cutscene.dialogueIndex = 1;
-            cutscene.textIndex = cutscene.dialogue[1].dialogue.length;
+            cutscene.textIndex = cutscene.dialogue[1].dialogue.length - 1;
             cutscene.lastSound2Played = false;
             cutscene.enterOrLeftClick();
             expect(game.coins).toBe(150);

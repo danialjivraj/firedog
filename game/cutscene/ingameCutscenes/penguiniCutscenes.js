@@ -31,8 +31,10 @@ export class PenguiniCutscene extends Cutscene {
         this.isEnterPressed = true;
         this.playSound2OnDotPause = false;
 
-        const cashOutDialogue = this.dialogue[this.dialogueIndex];
-        if (cashOutDialogue.dialogue.includes("That's good enough, give me that!") && this.lastSound2Played) {
+        const dlg = this.dialogue[this.dialogueIndex].dialogue;
+        const isLineFullyTyped = this.textIndex >= dlg.length;
+
+        if (dlg.includes("That's good enough, give me that!") && isLineFullyTyped) {
             this.game.audioHandler.cutsceneSFX.playSound("cashOut", false, true);
             this.game.coins -= this.game.winningCoins;
             this.game.floatingMessages.push(
@@ -40,15 +42,13 @@ export class PenguiniCutscene extends Cutscene {
             );
         }
 
-        if (cashOutDialogue.dialogue.includes(`I'll be taking those extra ${this.coinIcon}${this.coinsLabel} too.`) && this.lastSound2Played) {
+        if (dlg.includes(`I'll be taking those extra ${this.coinIcon}${this.coinsLabel} too.`) && isLineFullyTyped) {
             this.game.audioHandler.cutsceneSFX.playSound("cashOut", false, true);
             this.game.coins -= this.game.surplusCoins;
             this.game.floatingMessages.push(
                 this.createCashOutFloatingMessage(this.game.surplusCoins)
             );
         }
-
-        const dlg = this.dialogue[this.dialogueIndex].dialogue;
 
         if (this.continueDialogue) {
             this.pause = false;
